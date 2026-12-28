@@ -65,11 +65,12 @@ function rotulo(s) {
   return `${s.nome}, ${nomePalco(s.palco)}, ${diaMes(s.data)}, ${intervalo(s)}. ${NIVEIS[nivelDe(s.id)].nome}. Tocar para mudar.`;
 }
 
-function linha(s, { data = s.data, extra = '', comPalco = true } = {}) {
+function linha(s, { data = s.data, extra = '', comPalco = true, comDia = false } = {}) {
   const ms = agora();
   const ontem = s.data !== data;
   const tempo = fimEstimado(s) <= ms ? 'passou' : s.inicio <= ms ? 'toca' : '';
-  const notas = [comPalco && nomePalco(s.palco), ontem && 'desde a noite anterior', tempo === 'toca' && 'a tocar'].filter(Boolean).join(' · ');
+  const outroDia = comDia && s.data !== dataDe(ms) && `${semana(s.data)}, ${diaMes(s.data)}`;
+  const notas = [outroDia, comPalco && nomePalco(s.palco), ontem && 'desde a noite anterior', tempo === 'toca' && 'a tocar'].filter(Boolean).join(' · ');
   if (s.pausa) {
     return `<div class="linha pausa ${tempo}" data-palco="${s.palco}">
       <span class="hora">${s.hora}</span>
@@ -141,7 +142,7 @@ function ecraAgora() {
   return `${PALCOS.map(cartao).join('')}
     <section>
       <h2>A seguir na tua seleção</h2>
-      ${proximos.map((s) => linha(s)).join('') || `<p class="vazio">Toca num set para o marcar. Cada toque muda a marca:
+      ${proximos.map((s) => linha(s, { comDia: true })).join('') || `<p class="vazio">Toca num set para o marcar. Cada toque muda a marca:
         ✓ Quero ver, ★ Imperdível, ? Se der, e volta ao início.</p>`}
     </section>
     <p class="offline ${offline}">${OFFLINE[offline]}</p>

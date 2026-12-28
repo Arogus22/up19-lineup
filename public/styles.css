@@ -73,7 +73,8 @@ section h2 { font-size: 17px; font-weight: 700; }
 .cartao { margin: 8px 12px 0; padding: 14px 14px 8px; border-radius: 18px; background: var(--palco-sup); }
 .cartao h2 { color: var(--palco); }
 .cartao h3 { margin: 14px 0 0; font-size: 13px; font-weight: 400; color: var(--fraco); }
-.cartao .linha { min-height: 52px; padding: 5px 0; }
+section .linha { padding-inline: 0; }
+.cartao .linha { min-height: 52px; padding-block: 5px; }
 .cartao .linha:last-child { border-bottom: 0; }
 .atual { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; }
 .atual strong, .parado { font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; }

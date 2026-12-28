@@ -8,3 +8,4 @@
 - Testes: dados contra a transcrição do programa, casos de "agora", conflitos e ficheiros do modo offline.
 - Publicado no Cloudflare Pages (projeto `up19-lineup`, branch `main`, pasta `public`, sem build). Cada push para `main` publica sozinho.
 - Nota no ecrã Agora a lembrar que os horários vêm do programa em papel e podem mudar.
+- Os próximos sets marcados mostram o dia quando não são hoje.
