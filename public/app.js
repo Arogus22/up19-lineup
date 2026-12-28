@@ -130,7 +130,7 @@ function cartao({ id, nome }) {
 }
 
 const OFFLINE = {
-  'a-guardar': 'A guardar para usar offline. Não feches já.',
+  'a-guardar': 'A guardar para usar offline. Não feches a app.',
   pronto: 'Pronto para usar offline',
   falhou: 'Ainda não ficou guardado. Abre outra vez com rede.',
   sem: 'Este browser não permite usar offline.',
@@ -139,13 +139,13 @@ const OFFLINE = {
 function ecraAgora() {
   const proximos = marcados().filter((s) => s.inicio > agora()).slice(0, 3);
   const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  return `${PALCOS.map(cartao).join('')}
+  return `<p class="offline ${offline}">${OFFLINE[offline]}</p>
+    ${PALCOS.map(cartao).join('')}
     <section>
       <h2>A seguir na tua seleção</h2>
       ${proximos.map((s) => linha(s, { comDia: true })).join('') || `<p class="vazio">Toca num set para o marcar. Cada toque muda a marca:
         ✓ Quero ver, ★ Imperdível, ? Se der, e volta ao início.</p>`}
     </section>
-    <p class="offline ${offline}">${OFFLINE[offline]}</p>
     <p class="nota">Horários do programa oficial em papel. O festival pode mudá-los.</p>
     ${instalada ? '' : `<details>
       <summary>Instalar no telemóvel</summary>
@@ -395,12 +395,19 @@ async function prepararOffline() {
   confirmarOffline();
 }
 
+function repetirOffline() {
+  if (offline !== 'falhou') return;
+  mudarOffline('a-guardar');
+  prepararOffline();
+}
+
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden) return;
   acertarHora();
+  repetirOffline();
   (await navigator.serviceWorker?.getRegistration())?.update().catch(() => {});
 });
-addEventListener('online', () => { if (offline === 'falhou') { mudarOffline('a-guardar'); prepararOffline(); } });
+addEventListener('online', repetirOffline);
 
 if (desvio) $('#relogio-nota').textContent = 'hora simulada';
 aplicarTema(document.documentElement.dataset.tema);

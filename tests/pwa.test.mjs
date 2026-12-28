@@ -40,9 +40,18 @@ test('a meio de uma publicação, espera pelo ficheiro da versão certa', async 
   assert.equal(guardado['styles.css'], texto('styles.css'));
 });
 
+test('com a rede a falhar, tenta outra vez', async () => {
+  let pedidos = 0;
+  const guardado = await instalar((f) => {
+    if (f === 'app.js' && (pedidos += 1) < 3) throw new TypeError('sem rede');
+    return real(f);
+  });
+  assert.equal(guardado['app.js'], texto('app.js'));
+});
+
 test('se a versão certa nunca chegar, não guarda uma mistura', async () => {
   const guardado = {};
-  await assert.rejects(instalar((f) => (f === 'styles.css' ? 'versão antiga' : real(f))).then((g) => Object.assign(guardado, g)), /Versão errada: styles.css/);
+  await assert.rejects(instalar((f) => (f === 'styles.css' ? 'versão antiga' : real(f))).then((g) => Object.assign(guardado, g)), /Não foi possível guardar: styles.css/);
   assert.deepEqual(guardado, {});
 });
 

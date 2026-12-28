@@ -10,3 +10,4 @@
 - Nota no ecrã Agora a lembrar que os horários vêm do programa em papel e podem mudar.
 - Os próximos sets marcados mostram o dia quando não são hoje.
 - Corrigido: quem abrisse o site nos segundos de uma publicação podia guardar ficheiros de duas versões. O service worker agora confirma o resumo de cada ficheiro e espera pela versão certa.
+- O estado offline passou para o topo do ecrã Agora (estava abaixo do que se vê ao abrir) e, com rede fraca, o site volta a tentar guardar em vez de desistir.

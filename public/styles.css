@@ -84,11 +84,10 @@ section .linha { padding-inline: 0; }
 .detalhe { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-variant-numeric: tabular-nums; }
 .vazio { padding: 12px 0; color: var(--fraco); }
 #conteudo > .vazio { padding: 32px 16px; }
-.offline { margin: 24px 16px 0; font-size: 15px; color: var(--fraco); }
-.nota { margin: 4px 16px 0; font-size: 14px; color: var(--fraco); }
+.offline { margin: 4px 16px 12px; font-size: 15px; font-weight: 600; color: var(--n2); }
+.nota { margin: 24px 16px 0; font-size: 14px; color: var(--fraco); }
 .offline.pronto { color: var(--n1); }
 .offline.pronto::before { content: "✓ "; }
-.offline.falhou, .offline.sem { color: var(--n2); }
 details { margin: 8px 16px 0; font-size: 15px; }
 summary { padding: 12px 0; cursor: pointer; }
 details p { padding-bottom: 10px; color: var(--fraco); }
