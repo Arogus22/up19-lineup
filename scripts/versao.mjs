@@ -1,4 +1,4 @@
-// Atualiza a VERSAO do service worker com o resumo dos ficheiros publicados.
+// Atualiza no service worker a VERSAO e o resumo de cada ficheiro publicado.
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -18,8 +18,18 @@ export function versaoEsperada() {
   return resumo.digest('hex').slice(0, 10);
 }
 
+export function resumosEsperados() {
+  return Object.fromEntries(ficheiros.map((f) => [
+    f === 'index.html' ? './' : f,
+    createHash('sha256').update(readFileSync(new URL(f, PUBLICO))).digest('hex').slice(0, 16),
+  ]));
+}
+
 if (process.argv[1] === import.meta.filename) {
   const sw = readFileSync(SW, 'utf8');
-  writeFileSync(SW, sw.replace(/const VERSAO = '.*?'/, `const VERSAO = '${versaoEsperada()}'`));
+  const linhas = Object.entries(resumosEsperados()).map(([f, resumo]) => `  '${f}': '${resumo}',\n`).join('');
+  writeFileSync(SW, sw
+    .replace(/const VERSAO = '.*?'/, `const VERSAO = '${versaoEsperada()}'`)
+    .replace(/const FICHEIROS = \{[\s\S]*?\};/, `const FICHEIROS = {\n${linhas}};`));
   console.log(`VERSAO ${versaoEsperada()}`);
 }

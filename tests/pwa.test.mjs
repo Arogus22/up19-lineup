@@ -1,19 +1,55 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
-import { ficheiros, versaoEsperada } from '../scripts/versao.mjs';
+import vm from 'node:vm';
+import { ficheiros, resumosEsperados, versaoEsperada } from '../scripts/versao.mjs';
 
 const publico = (f) => new URL(`../public/${f}`, import.meta.url);
 const texto = (f) => readFileSync(publico(f), 'utf8');
 const sw = texto('sw.js');
 
-test('o service worker guarda todos os ficheiros publicados', () => {
-  const lista = [...sw.match(/FICHEIROS = \[([\s\S]*?)\]/)[1].matchAll(/'(.+?)'/g)].map((m) => (m[1] === './' ? 'index.html' : m[1]));
-  assert.deepEqual(lista.sort(), ficheiros);
+// Corre o sw.js com uma rede simulada e devolve o que ficou guardado.
+async function instalar(rede) {
+  const guardado = {};
+  let instalacao;
+  vm.runInNewContext(sw, {
+    self: {
+      addEventListener: (nome, f) => { if (nome === 'install') f({ waitUntil: (p) => { instalacao = p; } }); },
+      skipWaiting: () => {},
+    },
+    caches: { open: async () => ({ put: async (f, resposta) => { guardado[f] = await resposta.text(); } }) },
+    fetch: async (f) => new Response(rede(f)),
+    setTimeout: (f) => setImmediate(f),
+    crypto, Uint8Array,
+  });
+  await instalacao;
+  return guardado;
+}
+const real = (f) => readFileSync(publico(f === './' ? 'index.html' : f));
+
+test('o service worker guarda todos os ficheiros publicados', async () => {
+  const guardado = await instalar(real);
+  assert.deepEqual(Object.keys(guardado).sort(), Object.keys(resumosEsperados()).sort());
+  assert.equal(Object.keys(guardado).length, ficheiros.length);
+});
+
+test('a meio de uma publicação, espera pelo ficheiro da versão certa', async () => {
+  let pedidos = 0;
+  const guardado = await instalar((f) => (f === 'styles.css' && (pedidos += 1) < 4 ? 'versão antiga' : real(f)));
+  assert.equal(pedidos, 4);
+  assert.equal(guardado['styles.css'], texto('styles.css'));
+});
+
+test('se a versão certa nunca chegar, não guarda uma mistura', async () => {
+  const guardado = {};
+  await assert.rejects(instalar((f) => (f === 'styles.css' ? 'versão antiga' : real(f))).then((g) => Object.assign(guardado, g)), /Versão errada: styles.css/);
+  assert.deepEqual(guardado, {});
 });
 
 test('a versão do service worker corresponde aos ficheiros (senão: npm run versao)', () => {
   assert.equal(sw.match(/VERSAO = '(.+?)'/)[1], versaoEsperada());
+  const lista = [...sw.match(/FICHEIROS = \{([\s\S]*?)\}/)[1].matchAll(/'(.+?)': '(.+?)'/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(Object.fromEntries(lista), resumosEsperados());
 });
 
 test('sem recursos externos e abaixo de 300 KB', () => {
