@@ -1,5 +1,7 @@
 # UP19 Lineup
 
+**https://up19-lineup.pages.dev**
+
 Lineup do Universo Paralello 19 (27/12/2026 a 03/01/2027) para o **Main Floor** e o **303 Stage**. É uma PWA: instala-se no ecrã principal do telemóvel e funciona sem rede.
 
 - **Agora:** o que está a tocar em cada palco e o que vem a seguir, sempre à hora da Bahia.

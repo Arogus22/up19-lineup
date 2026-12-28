@@ -6,3 +6,5 @@
 - Horários transcritos do programa oficial, com os sets de 02/01 no dia certo e os fins de set a respeitar os breaks.
 - Funciona offline depois da primeira visita e pode ser instalada no ecrã principal.
 - Testes: dados contra a transcrição do programa, casos de "agora", conflitos e ficheiros do modo offline.
+- Publicado no Cloudflare Pages (projeto `up19-lineup`, branch `main`, pasta `public`, sem build). Cada push para `main` publica sozinho.
+- Nota no ecrã Agora a lembrar que os horários vêm do programa em papel e podem mudar.

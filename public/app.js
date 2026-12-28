@@ -145,6 +145,7 @@ function ecraAgora() {
         ✓ Quero ver, ★ Imperdível, ? Se der, e volta ao início.</p>`}
     </section>
     <p class="offline ${offline}">${OFFLINE[offline]}</p>
+    <p class="nota">Horários do programa oficial em papel. O festival pode mudá-los.</p>
     ${instalada ? '' : `<details>
       <summary>Instalar no telemóvel</summary>
       <p><b>iPhone:</b> abre este site no Safari, toca em Partilhar e depois em «Adicionar ao ecrã principal».</p>

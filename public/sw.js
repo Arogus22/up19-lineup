@@ -1,6 +1,6 @@
 // Guarda o site todo na primeira visita e responde sempre a partir do que está guardado.
 // VERSAO é o resumo dos ficheiros: corre "npm run versao" depois de os mudar.
-const VERSAO = 'e52367307e';
+const VERSAO = '7279690a15';
 const CACHE = `up19-${VERSAO}`;
 const FICHEIROS = [
   './',
