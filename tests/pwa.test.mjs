@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, statSync } from 'node:fs';
+import { ficheiros, versaoEsperada } from '../scripts/versao.mjs';
+
+const publico = (f) => new URL(`../public/${f}`, import.meta.url);
+const texto = (f) => readFileSync(publico(f), 'utf8');
+const sw = texto('sw.js');
+
+test('o service worker guarda todos os ficheiros publicados', () => {
+  const lista = [...sw.match(/FICHEIROS = \[([\s\S]*?)\]/)[1].matchAll(/'(.+?)'/g)].map((m) => (m[1] === './' ? 'index.html' : m[1]));
+  assert.deepEqual(lista.sort(), ficheiros);
+});
+
+test('a versão do service worker corresponde aos ficheiros (senão: npm run versao)', () => {
+  assert.equal(sw.match(/VERSAO = '(.+?)'/)[1], versaoEsperada());
+});
+
+test('sem recursos externos e abaixo de 300 KB', () => {
+  for (const f of ['index.html', 'styles.css', 'app.js', 'lineup.js', 'sw.js', 'manifest.webmanifest']) {
+    assert.doesNotMatch(texto(f), /https?:\/\//, f);
+  }
+  const total = [...ficheiros, 'sw.js'].reduce((soma, f) => soma + statSync(publico(f)).size, 0);
+  assert.ok(total < 300 * 1024, `${total} bytes`);
+});
+
+test('os ícones do manifest existem com o tamanho indicado', () => {
+  const { icons } = JSON.parse(texto('manifest.webmanifest'));
+  for (const { src, sizes } of icons) {
+    const png = readFileSync(publico(src));
+    assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, sizes, src);
+  }
+});

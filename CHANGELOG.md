@@ -1,0 +1,8 @@
+# Changelog
+
+## 2026-12-28
+
+- Primeira versão: ecrãs Agora, Lista, Timeline e Seleção para o Main Floor (76 sets) e o 303 Stage (100 sets), com pesquisa, aviso de conflitos e modo Sol.
+- Horários transcritos do programa oficial, com os sets de 02/01 no dia certo e os fins de set a respeitar os breaks.
+- Funciona offline depois da primeira visita e pode ser instalada no ecrã principal.
+- Testes: dados contra a transcrição do programa, casos de "agora", conflitos e ficheiros do modo offline.

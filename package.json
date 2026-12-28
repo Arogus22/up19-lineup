@@ -1,0 +1,9 @@
+{
+  "name": "up19-lineup",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "versao": "node scripts/versao.mjs"
+  }
+}
